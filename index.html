@@ -70,6 +70,11 @@ body.dark[data-accent="emerald"]{--accent:#48d6a7;--accent2:#63d5c0;--soft:#173c
 .gcal-pill.habit{background:var(--soft);color:var(--accent)}
 .gcal-pill.goal{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .gcal-detail{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-size:13px;color:var(--text)}
+  @media (max-width: 640px) {
+  .task-item, .task-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+  .task-item .task-main, .task-item .task-info, .task-row > div:nth-child(2) { flex: 1 1 calc(100% - 36px); min-width: 0; word-break: break-word; }
+  .task-item .task-actions, .task-item .task-meta, .task-row .task-actions { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+}
 </style>
 </head>
 <body>

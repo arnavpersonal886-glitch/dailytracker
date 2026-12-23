@@ -12,10 +12,10 @@ export default async function handler(req) {
     });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return new Response(
-      JSON.stringify({ error: "GEMINI_API_KEY is not configured in Netlify" }),
+      JSON.stringify({ error: "GEMINI_API_KEY missing", hasKey: false }),
       { status: 500, headers }
     );
   }
@@ -40,7 +40,8 @@ export default async function handler(req) {
 
   const model = String(body?.model || "gemini-3.5-flash-lite").trim();
   const history = Array.isArray(body?.history) ? body.history.slice(-8) : [];
-  const context = body?.context && typeof body.context === "object" ? body.context : {};
+  const context =
+    body?.context && typeof body.context === "object" ? body.context : {};
 
   const contents = history
     .filter((m) => m && typeof m.content === "string" && m.content.trim())
@@ -67,11 +68,14 @@ export default async function handler(req) {
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    )}:generateContent`;
 
     const upstream = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents,
@@ -83,6 +87,7 @@ export default async function handler(req) {
       return new Response(
         JSON.stringify({
           error: data?.error?.message || "Gemini API request failed",
+          keyLen: apiKey.length,
         }),
         { status: upstream.status, headers }
       );
@@ -97,7 +102,10 @@ export default async function handler(req) {
     return new Response(JSON.stringify({ reply }), { status: 200, headers });
   } catch (err) {
     return new Response(
-      JSON.stringify({ error: err?.message || "Failed to reach Gemini API" }),
+      JSON.stringify({
+        error: err?.message || "Failed to reach Gemini API",
+        keyLen: apiKey.length,
+      }),
       { status: 502, headers }
     );
   }
